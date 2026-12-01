@@ -262,7 +262,7 @@ $ComboStyles = @'
 '@
 
 $AppName    = 'Picture House'
-$AppVersion = '1.05'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
+$AppVersion = '1.06'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
 $AppId      = 'jason4bury.Picture-House'   # taskbar ID; the same as the shortcut's (src\New-PictureHouseShortcut.ps1)
 
 # ---- WPF needs an STA thread -------------------------------------------------------
@@ -6563,6 +6563,15 @@ function Find-ZoomPlayer {
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
 
+New in 1.06 (1 December 2026)
+•  Help has a Look section, and Getting started covers the film info language and Folders to ignore.
+
+New in 1.05 (23 November 2026)
+•  Folders to ignore starts empty on a new install (it used to list Intros and Seerr). Saved settings keep their list.
+
+New in 1.04 (21 November 2026)
+•  Film info in your own language to begin with: a new install takes the TMDb language and region from Windows. Both can still be changed in Settings.
+
 New in 1.03 (19 November 2026)
 •  A dark look for evenings: Settings → Look chooses Light (the cream look), Dark, or the same as Windows. The teal header, red buttons and shelf colours stay; the paper, cards and text go dark, with a dark title bar. A new look is used the next time Picture House starts.
 
@@ -8358,6 +8367,8 @@ GETTING STARTED
 2. Each folder inside it becomes a shelf in the left rail. Folders inside a shelf that don't hold a film of their own become sub-shelves.
 3. Paste your TMDb key in Settings ("Get a free API key" opens the TMDb page where you make one), then press "Fetch missing film info" for posters, plots, cast and more.
    (If Radarr, Jellyfin or Plex already wrote .nfo files and poster.jpg beside your films, those are used straight away.)
+4. Film info comes in the language and region Windows uses; Settings changes them.
+5. Folders named in Settings → Folders to ignore (none to begin with) are skipped everywhere.
 
 THE POSTER WALL
 • Click a poster to open it in the film panel, which slides in on the right (✕ or the panel button hides it again); double-click to play it.
@@ -8417,7 +8428,6 @@ COMING SOON
 • Appears in the rail once Radarr is set up: films Radarr is waiting for that aren't out yet, grouped by month,
   with their cinema / digital / disc dates and a countdown. Double-click one to open it in Radarr.
 • The dates under each poster say whether it's in cinemas yet; hover for cinema, digital and disc dates.
-• Folders named in Settings → Folders to ignore (none to begin with) are skipped everywhere.
 • Their empty folders on the NAS are not counted as problems. Once a release date passes and the film still hasn't
   arrived, Health lists it as "Released — still missing".
 
@@ -8445,6 +8455,9 @@ RADARR AND SEERR (Settings)
 • "Test Radarr" / "Test Seerr" check the address and API key. Test Radarr also lists its root folders with free space and any Radarr health warnings.
 • "Load quality profiles" fills in the default download quality used when you send a film to Radarr.
 • When you send a film to Radarr (+ Radarr in Collections) you're asked which folder (genre shelf) it should go in — there's no default, so it always lands where you choose.
+
+LOOK
+• Settings → Look chooses Light (the cream look), Dark, or the same as Windows. The new look is used the next time Picture House starts.
 
 KEYS
 Ctrl+F search   ·   F5 rescan   ·   Esc clear search   ·   Ctrl+P play the open film

@@ -7,6 +7,12 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.06] - 2026-12-01
+### Changed
+- **Help** has a Look section, and Getting started now covers the film info language and Folders to ignore
+  (that line had ended up under Coming soon).
+- **About** lists what's new in 1.04, 1.05 and 1.06 (it stopped at 1.03).
+
 ## [1.05] - 2026-11-23
 ### Changed
 - **Folders to ignore** starts blank on a new install (it used to list Intros and Seerr). Settings already saved
