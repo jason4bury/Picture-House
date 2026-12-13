@@ -7,6 +7,11 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.07] - 2026-12-13
+
+### Changed
+- Choosing a folder now opens Windows' own Explorer-style folder window (Quick access, search, New folder and a Select Folder button) instead of the old "Browse For Folder" tree. It still opens on the folder already set, or the nearest one above it that still exists.
+
 ## [1.06] - 2026-12-01
 ### Changed
 - **Help** has a Look section, and Getting started now covers the film info language and Folders to ignore
