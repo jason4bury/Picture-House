@@ -262,7 +262,7 @@ $ComboStyles = @'
 '@
 
 $AppName    = 'Picture House'
-$AppVersion = '1.08'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
+$AppVersion = '1.09'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
 $AppId      = 'jason4bury.Picture-House'   # taskbar ID; the same as the shortcut's (src\New-PictureHouseShortcut.ps1)
 
 # ---- WPF needs an STA thread -------------------------------------------------------
@@ -6715,6 +6715,9 @@ function Find-ZoomPlayer {
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
 
+New in 1.09 (25 December 2026)
+•  Help now names every button and filter, such as the decade and era buttons, Clear filters and the Settings tick boxes.
+
 New in 1.08 (25 December 2026)
 •  About has a Picture House on GitHub button, for the app's page, releases and changelog.
 
@@ -8534,6 +8537,7 @@ THE POSTER WALL
 • Click a poster to open it in the film panel, which slides in on the right (✕ or the panel button hides it again); double-click to play it.
 • Right-click a poster for everything else: watched, favourite, watchlist, open folder, fix match, move to another shelf.
 • Sort, group (by shelf, decade, letter or genre) and filter with the controls above the wall. ▦ / ☰ switches between posters and a list.
+• Unwatched, ♥ Favourites, ⌚ Watchlist and Missing info (films with no info from TMDb yet) show only those films; the genre, decade and quality boxes next to them narrow it further. Clear filters puts them all back.
 • The search box looks through titles, years, genres, directors, cast and collection names.
   Anyone whose name matches shows in a People strip above the films — click them to open their page.
 
@@ -8556,6 +8560,8 @@ PEOPLE — HOW COMPLETE ARE YOU?
   For actors it counts their better-known films (20+ votes on TMDb), leaving out documentaries and "Himself" cameos.
 • The list shows the same "6 of 14" under each name. Sort → "Most complete" puts the people you're closest to finishing at the top
   (people with fewer than 3 films go to the bottom so a single film doesn't count as 100%).
+• Actors and Directors switch the list; Sort → "Most films" puts the people you have the most films of at the top.
+• On a person's page, Read more shows the whole biography, and TMDb ↗ / IMDb ↗ open their page there.
 
 AWARD WINNERS
 • "Award winners" in the rail lists your films that won or were nominated for an Oscar, BAFTA or Golden Globe,
@@ -8572,6 +8578,9 @@ COLLECTIONS
 TONIGHT'S PICK
 • Pick a shelf, length, era and where from (unwatched, watchlist, favourites or anything), then click the dice.
   The count top-right shows how many films are in the hat. Watchlist, favourite and better-rated films get a few extra chances.
+• Length: Any, Under 1h 40, Under 2h or A long one (2h+). Era: Any, Classic (before 1970), 70s, 80s, 90s, 2000s, 2010s or New (2020 on).
+  From: Haven't watched, My watchlist, Favourites or Anything.
+• ▶ Play it plays the pick, ⌚ Save to watchlist adds it to your watchlist, and Details opens it in the film panel.
 • Reset choices (under the chips) puts every chip back to the start: any shelf, length and era, films you haven't watched.
 • Rolling again means "not that one tonight" — it won't come up again until you change a filter.
 • Under the pick, "Or maybe" shows three runners-up; click one to swap it in. Click the poster for the film panel.
@@ -8581,6 +8590,7 @@ STATS
 • "★ Year in review" (next to the Stats title) picks a year: films watched, hours, favourite shelf and genre, busiest month, longest film,
   your top-rated, faces you saw most, and every film you watched in order. "Export as a web page" saves a shareable page.
   It uses the date you marked each film as watched.
+• All time shows every year together; ★ Year in review shows one year.
 • Number cards along the top, then charts. Hover over any slice, column or bar for the exact figures.
 • Click a shelf slice or a "watched" bar to open that shelf, a decade column to filter by decade, or a quality slice to list those films.
 
@@ -8592,7 +8602,7 @@ COMING SOON
   arrived, Health lists it as "Released — still missing".
 
 UPGRADES & DUPLICATES
-• Lists copies below 1080p (or below 4K) and films you have more than once, best copy first.
+• Below 1080p, Below 4K and Duplicates list the copies below that quality and the films you have more than once, best copy first.
 • "Check with Radarr" shows what Radarr thinks of each copy — whether its quality profile would upgrade it or is happy as it is.
 • Nothing happens on its own. "Choose a copy…" asks Radarr for every copy your indexers have and lists them with size,
   quality, seeders and age (only copies labelled English) — sort by largest (the default) or smallest, set a maximum size, hide ones Radarr would refuse. Pick one (double-click or
@@ -8601,11 +8611,13 @@ UPGRADES & DUPLICATES
   while you're on that page, then swapped in). If Radarr
   finishes the download but holds it back (for example "not an upgrade"), a card pops up with "Import it anyway": one click
   imports that one file for that one film — your Radarr settings aren't changed. Radarr removes the old copy when it swaps.
-• Adding a film to Radarr offers the same choice: pick the copy yourself, let Radarr pick, or don't search yet.
-• Nothing is ever deleted — duplicates just get "Open folder".
+  Stop following takes a pick off the list here (nothing changes in Radarr).
+• Add to Radarr shows for a film Radarr isn't following yet. Adding a film to Radarr offers the same choice: pick the copy yourself, let Radarr pick, or don't search yet.
+• Nothing is ever deleted — duplicates just get "Open folder". Details opens the film in the film panel.
 
 HEALTH
 • Finds films with no info or poster, names without a year, wrong-looking matches, duplicates, SD copies, split files and loose files.
+• "Run checks" looks again, and the box above the list shows one kind of problem at a time. "Export CSV" saves the list as a spreadsheet.
 • "Export HTML report" saves a tidy, searchable web page of every issue (grouped, with counts) and opens it in your browser.
 • "Compare with Radarr" lists films Radarr thinks are missing but are on the NAS, and films on the NAS Radarr isn't tracking.
 
@@ -8616,18 +8628,26 @@ RADARR AND SEERR (Settings)
 • "Load quality profiles" fills in the default download quality used when you send a film to Radarr.
 • When you send a film to Radarr (+ Radarr in Collections) you're asked which folder (genre shelf) it should go in — there's no default, so it always lands where you choose.
 
-LOOK
+SETTINGS
+• Film folders on the NAS: type a folder and press Add, or Browse… to pick one; Remove selected takes the selected one off the list.
+  Save settings keeps your changes; Save and rescan also rescans the NAS.
+• "Read .nfo files and local artwork…" uses the .nfo files and posters that Radarr, Jellyfin or Plex left beside your films.
+• Playing films: leave it blank to use Windows' usual player, or Browse… to choose one. Find Zoom Player fills it in when Zoom Player is installed.
+  "Mark a film as watched when I press Play" does just that.
+• TMDb: Test checks your key. "After a rescan, fetch info for new films automatically" saves pressing "Fetch missing film info".
+
 • Settings → Look chooses Light (the cream look), Dark, or the same as Windows. The new look is used the next time Picture House starts.
 
 KEYS
 Ctrl+F search   ·   F5 rescan   ·   Esc clear search   ·   Ctrl+P play the open film
 
 UTILITIES
-• Exports (web catalogue, CSV spreadsheet, health report), Refresh all film info, show hidden shelves, open the log.
+• Export web catalogue, Export CSV (a spreadsheet) and Export health report save your library as files. Refresh all fetches every film's info again from TMDb.
+  Show all hidden shelves brings back the shelves you've hidden, Open the log opens it in Notepad, and Open data folder opens the data folder.
 • Printable list: pick a shelf (or the whole collection), what to show (all, not watched, watched, watchlist, favourites),
-  how to sort and what each line shows. It opens in your browser — press Print, or choose Save as PDF.
-• Back up my data saves your watched history, ratings, notes, settings and film info to one .zip.
-• Restore from backup: choose a backup, compare it with what you have now, tick the parts to put back. Your current
+  how to sort and what each line shows (Group by shelf, Tick boxes to mark off and Two columns too), then press Make a list. It opens in your browser — press Print, or choose Save as PDF.
+• Back up now saves your watched history, ratings, notes, settings and film info to one .zip.
+• Restore…: choose a backup, compare it with what you have now, tick the parts to put back. Your current
   data is saved to the Backups folder first, then Picture House restarts with the backup.
 • Move to my other PC: "Send to my other PC…" makes one file (watched history, ratings, notes, settings; keys and
   film list optional). On the other PC press "Bring in…" — it merges, so a film watched on either PC stays watched.
@@ -8635,7 +8655,8 @@ UTILITIES
   If you include the keys, keep the file private.
 
 ABOUT AND VERSION HISTORY
-• The About button (next to Settings at the top) shows the version and credits.
+• The About button (next to Settings at the top) shows the version and credits. Its Version history… button opens the list in Settings,
+  and Picture House on GitHub ↗ opens the app's page.
 • Settings → Version history lists what changed in each version.
 
 OPENING

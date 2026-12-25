@@ -7,6 +7,11 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.09] - 2026-12-25
+
+### Changed
+- **Help** now names every button: the library filters (Unwatched, Favourites, Watchlist, Missing info, the genre, decade and quality boxes, Clear filters), Tonight's Pick length, era and from buttons, People, Upgrades, Health, Stats and Utilities buttons, and a new Settings part for the folder, player and TMDb buttons and tick boxes.
+
 ## [1.08] - 2026-12-25
 
 ### Added
