@@ -262,7 +262,7 @@ $ComboStyles = @'
 '@
 
 $AppName    = 'Picture House'
-$AppVersion = '1.07'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
+$AppVersion = '1.08'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
 $AppId      = 'jason4bury.Picture-House'   # taskbar ID; the same as the shortcut's (src\New-PictureHouseShortcut.ps1)
 
 # ---- WPF needs an STA thread -------------------------------------------------------
@@ -6715,6 +6715,9 @@ function Find-ZoomPlayer {
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
 
+New in 1.08 (25 December 2026)
+•  About has a Picture House on GitHub button, for the app's page, releases and changelog.
+
 New in 1.07 (13 December 2026)
 •  Choosing a folder opens Windows' own Explorer-style folder window instead of the old Browse For Folder tree.
 
@@ -7500,6 +7503,7 @@ $AboutDialogXaml = @'
       <WrapPanel Margin="0,16,0,0">
         <Button x:Name="aTmdb" Content="TMDb ↗" Style="{StaticResource PHDlgGhost}" Margin="0,0,6,6"/>
         <Button x:Name="aWiki" Content="Wikidata ↗" Style="{StaticResource PHDlgGhost}" Margin="0,0,6,6"/>
+        <Button x:Name="aRepo" Content="Picture House on GitHub ↗" Style="{StaticResource PHDlgGhost}" Margin="0,0,6,6"/>
       </WrapPanel>
       <DockPanel Margin="0,10,0,0">
         <Button x:Name="aClose" DockPanel.Dock="Right" Content="Close" Style="{StaticResource PHDlgPrimary}" IsCancel="True" IsDefault="True"/>
@@ -7519,6 +7523,7 @@ function Show-About {
     $dw.FindName('aData').Text = "Everything Picture House stores is in $DataDir"
     $dw.FindName('aTmdb').Add_Click({ Open-Url 'https://www.themoviedb.org/' })
     $dw.FindName('aWiki').Add_Click({ Open-Url 'https://www.wikidata.org/' })
+    $dw.FindName('aRepo').Add_Click({ Open-Url 'https://github.com/jason4bury/Picture-House' })
     $dw.FindName('aClose').Add_Click({ $Script:AboutWin.Close() })
     $dw.FindName('aHistory').Add_Click({ $Script:AboutWin.Close(); Select-Tab 'Settings'; try { $UI.spSettingsAbout.BringIntoView() } catch {} })
     $Script:AboutWin = $dw

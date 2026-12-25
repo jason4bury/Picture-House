@@ -7,6 +7,11 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.08] - 2026-12-25
+
+### Added
+- **About** has a **Picture House on GitHub** button, beside TMDb and Wikidata, that opens the app's GitHub page.
+
 ## [1.07] - 2026-12-13
 
 ### Changed
