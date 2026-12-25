@@ -1,7 +1,7 @@
 ﻿<#
     Picture House — a film library for the NAS
     -------------------------------------------
-    Version : 1.01 (16 Nov 2026)
+    Version : 1.10 (25 Dec 2026)
     Author  : Jason Rhodes
     Licence : MIT (see LICENSE)
     Needs   : Windows PowerShell 5.1, .NET Framework 4.7.2+ (WPF)
@@ -262,7 +262,7 @@ $ComboStyles = @'
 '@
 
 $AppName    = 'Picture House'
-$AppVersion = '1.09'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
+$AppVersion = '1.10'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
 $AppId      = 'jason4bury.Picture-House'   # taskbar ID; the same as the shortcut's (src\New-PictureHouseShortcut.ps1)
 
 # ---- WPF needs an STA thread -------------------------------------------------------
@@ -1736,6 +1736,7 @@ $XamlText = @'
             <TextBlock x:Name="txtSearchHint" Text="Search titles, people, genres…" Foreground="#9C9385" Margin="32,0,0,0"
                        VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
+          <Button x:Name="btnClearSearch" Style="{StaticResource BtnGhost}" Content="Clear" Margin="8,0,0,0" IsEnabled="False" ToolTip="Empty the search box"/>
           <Button x:Name="btnHelp" Style="{StaticResource BtnGhost}" Content="?" Width="34" Margin="8,0,0,0" FontWeight="Bold" ToolTip="Help"/>
           <Button x:Name="btnShowDetail" Style="{StaticResource BtnGhost}" Content="&#xE89F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Width="34" Margin="4,0,0,0" ToolTip="Show / hide the film panel"/>
         </StackPanel>
@@ -2031,7 +2032,11 @@ $XamlText = @'
                   <RadioButton x:Name="rbPplCount" GroupName="pplsort" Style="{StaticResource Seg}" Content="Most films" IsChecked="True"/>
                   <RadioButton x:Name="rbPplDone" GroupName="pplsort" Style="{StaticResource Seg}" Content="Most complete" ToolTip="How many of their films you have"/>
                 </StackPanel>
-                <TextBox x:Name="txtPeopleSearch" Style="{StaticResource Field}" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox x:Name="txtPeopleSearch" Style="{StaticResource Field}"/>
+                  <Button x:Name="btnClearPeopleSearch" Grid.Column="1" Style="{StaticResource BtnGhost}" Content="Clear" Margin="8,0,0,0" IsEnabled="False" ToolTip="Empty the People search box"/>
+                </Grid>
                 <CheckBox x:Name="chkPeopleMulti" IsChecked="False" Visibility="Collapsed"/>
               </StackPanel>
               <ListBox x:Name="lbPeople" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource PickItem}"
@@ -4732,10 +4737,11 @@ function Show-FixMatch([string]$key) {
     <TextBlock Text="Search TMDb and pick the right film." Foreground="#7B7266"/>
     <TextBlock x:Name="dPath" Grid.Row="1" Foreground="#7B7266" TextWrapping="Wrap" Margin="0,4,0,10" FontFamily="Consolas" FontSize="11.5"/>
     <Grid Grid.Row="2" Margin="0,0,0,10">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="80"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="80"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBox x:Name="dQuery" Padding="7,5"/>
-      <TextBox x:Name="dYear" Grid.Column="1" Padding="7,5" Margin="8,0,0,0" ToolTip="Year (optional)"/>
-      <Button x:Name="dGo" Grid.Column="2" Content="Search TMDb" Style="{StaticResource PHDlgGhost}" Margin="8,0,0,0" IsDefault="True"/>
+      <Button x:Name="dClearQuery" Grid.Column="1" Content="Clear" Style="{StaticResource PHDlgGhost}" Margin="8,0,0,0" ToolTip="Empty the search box"/>
+      <TextBox x:Name="dYear" Grid.Column="2" Padding="7,5" Margin="8,0,0,0" ToolTip="Year (optional)"/>
+      <Button x:Name="dGo" Grid.Column="3" Content="Search TMDb" Style="{StaticResource PHDlgGhost}" Margin="8,0,0,0" IsDefault="True"/>
     </Grid>
     <ListBox x:Name="dList" Grid.Row="3" Background="#FFFCF6" BorderBrush="#E2D9C9" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
       <ListBox.ItemTemplate>
@@ -4791,6 +4797,10 @@ function Show-FixMatch([string]$key) {
     }
     $Script:Dlg.Search = $search
     $dw.FindName('dGo').Add_Click({ & $Script:Dlg.Search })
+    $Script:Dlg.ClearQuery = $dw.FindName('dClearQuery')
+    $Script:Dlg.ClearQuery.IsEnabled = [bool]$Script:Dlg.Query.Text
+    $Script:Dlg.Query.Add_TextChanged({ $Script:Dlg.ClearQuery.IsEnabled = [bool]$Script:Dlg.Query.Text })
+    $Script:Dlg.ClearQuery.Add_Click({ $Script:Dlg.Query.Text = ''; [void]$Script:Dlg.Query.Focus() })
     $dw.FindName('dOk').Add_Click({
         $d = $Script:Dlg; $idText = $d.Id.Text.Trim()
         if ($idText -match '^\d+$') { $d.Result = @{ Tmdb = [int]$idText } }
@@ -6715,6 +6725,9 @@ function Find-ZoomPlayer {
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
 
+New in 1.10 (25 December 2026)
+•  A Clear button beside the search box, the People search box and the Fix match search box (Esc does the same in the first two).
+
 New in 1.09 (25 December 2026)
 •  Help now names every button and filter, such as the decade and era buttons, Clear filters and the Settings tick boxes.
 
@@ -8236,6 +8249,7 @@ $Script:SearchTimer.Interval = [TimeSpan]::FromMilliseconds(280)
 $Script:SearchTimer.Add_Tick({ $Script:SearchTimer.Stop(); if (-not $UI.navLibrary.IsChecked) { Select-Tab 'Library' }; Apply-Filter })
 $UI.txtSearch.Add_TextChanged({
     $UI.txtSearchHint.Visibility = $(if ($UI.txtSearch.Text) { 'Collapsed' } else { 'Visible' })
+    $UI.btnClearSearch.IsEnabled = [bool]$UI.txtSearch.Text
     if ($Script:Loading) { return }
     $Script:SearchTimer.Stop(); $Script:SearchTimer.Start()
 })
@@ -8413,7 +8427,10 @@ $UI.chkPeopleMulti.Add_Click({ Refresh-People })
 $Script:PeopleTimer = New-Object Windows.Threading.DispatcherTimer
 $Script:PeopleTimer.Interval = [TimeSpan]::FromMilliseconds(250)
 $Script:PeopleTimer.Add_Tick({ $Script:PeopleTimer.Stop(); Refresh-People })
-$UI.txtPeopleSearch.Add_TextChanged({ $Script:PeopleTimer.Stop(); $Script:PeopleTimer.Start() })
+$UI.btnClearSearch.Add_Click({ $UI.txtSearch.Text = ''; [void]$UI.txtSearch.Focus() })
+$UI.txtPeopleSearch.Add_TextChanged({ $UI.btnClearPeopleSearch.IsEnabled = [bool]$UI.txtPeopleSearch.Text; $Script:PeopleTimer.Stop(); $Script:PeopleTimer.Start() })
+$UI.btnClearPeopleSearch.Add_Click({ $UI.txtPeopleSearch.Text = ''; [void]$UI.txtPeopleSearch.Focus() })
+$UI.txtPeopleSearch.Add_PreviewKeyDown({ $e = $args[1]; if ($e.Key -eq 'Escape' -and $UI.txtPeopleSearch.Text) { $e.Handled = $true; $UI.txtPeopleSearch.Text = '' } })
 $UI.btnBioMore.Add_Click({
     if ($UI.txtPersonBio.MaxHeight -lt 10000) { $UI.txtPersonBio.MaxHeight = [double]::PositiveInfinity; $UI.btnBioMore.Content = 'Show less' }
     else { $UI.txtPersonBio.MaxHeight = 120; $UI.btnBioMore.Content = 'Read more' }
@@ -8538,7 +8555,7 @@ THE POSTER WALL
 • Right-click a poster for everything else: watched, favourite, watchlist, open folder, fix match, move to another shelf.
 • Sort, group (by shelf, decade, letter or genre) and filter with the controls above the wall. ▦ / ☰ switches between posters and a list.
 • Unwatched, ♥ Favourites, ⌚ Watchlist and Missing info (films with no info from TMDb yet) show only those films; the genre, decade and quality boxes next to them narrow it further. Clear filters puts them all back.
-• The search box looks through titles, years, genres, directors, cast and collection names.
+• The search box looks through titles, years, genres, directors, cast and collection names. Clear (or Esc) empties it.
   Anyone whose name matches shows in a People strip above the films — click them to open their page.
 
 FILM PANEL
@@ -8552,7 +8569,7 @@ FILM PANEL
 • Click the poster in the film panel to see it full size (Esc or a click closes it).
 • Stars are your own rating (click the same star again to clear it). Notes save when you click away.
 • Click a genre to filter by it, a director or cast member to open them in People, or the shelf badge to jump to that shelf.
-• "Fix match…" lets you search TMDb yourself, or paste a TMDb ID / IMDb tt-number, when the automatic match is wrong.
+• "Fix match…" lets you search TMDb yourself, or paste a TMDb ID / IMDb tt-number, when the automatic match is wrong. Clear empties its search box.
 • "Move to shelf" moves the film's folder to a different shelf folder on the NAS (same share only — you confirm every move).
 
 PEOPLE — HOW COMPLETE ARE YOU?
@@ -8561,6 +8578,7 @@ PEOPLE — HOW COMPLETE ARE YOU?
 • The list shows the same "6 of 14" under each name. Sort → "Most complete" puts the people you're closest to finishing at the top
   (people with fewer than 3 films go to the bottom so a single film doesn't count as 100%).
 • Actors and Directors switch the list; Sort → "Most films" puts the people you have the most films of at the top.
+• The box above the list finds a person by name. Clear (or Esc) empties it.
 • On a person's page, Read more shows the whole biography, and TMDb ↗ / IMDb ↗ open their page there.
 
 AWARD WINNERS

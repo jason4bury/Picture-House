@@ -7,6 +7,14 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.10] - 2026-12-25
+
+### Added
+- **Clear** button beside the main search box, the People search box and the Fix match search box (Esc does the same in the main and People boxes).
+
+### Fixed
+- The version in the script's header notes said 1.01; it now matches the app.
+
 ## [1.09] - 2026-12-25
 
 ### Changed
