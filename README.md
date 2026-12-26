@@ -24,6 +24,12 @@ Picture House reads your film folders over the network and turns them into a bro
 - **Stats**: charts, top lists and **Year in review**, which you can export as a web page.
 - **Utilities**: web catalogue, printable list (print or save as PDF), CSV and health report exports, back up and restore, and moving your watched history and settings to another PC.
 
+## 🖼️ Screenshots
+
+![Picture House's poster wall with fifteen made-up films](docs/screenshots/main.png)
+
+![Tonight's Pick, ready to roll the dice](docs/screenshots/second.png)
+
 ## 📋 Requirements
 
 - Windows 10 or 11.
