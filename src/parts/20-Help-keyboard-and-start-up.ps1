@@ -220,10 +220,10 @@ $UI.spStats.Add_SizeChanged({
     $w = $UI.spStats.ActualWidth
     $UI.ugCharts.Columns = $(if ($w -ge 1350) { 3 } else { 2 })
     $ug = $null
-    try { $p = $UI.icStatCards.ItemContainerGenerator; if ($UI.icStatCards.Items.Count) { $c = $p.ContainerFromIndex(0); if ($c) { $ug = [Windows.Media.VisualTreeHelper]::GetParent($c) } } } catch {}
+    try { $p = $UI.icStatCards.ItemContainerGenerator; if ($UI.icStatCards.Items.Count) { $c = $p.ContainerFromIndex(0); if ($c) { $ug = [Windows.Media.VisualTreeHelper]::GetParent($c) } } } catch { <# layout nicety while resizing #> }
     if ($ug -is [Windows.Controls.Primitives.UniformGrid]) { $ug.Columns = $(if ($w -lt 780) { 3 } else { 6 }) }
     # top lists: four across when wide, two when narrower
-    try { if ($UI.icStatCharts.Items.Count) { $c2 = $UI.icStatCharts.ItemContainerGenerator.ContainerFromIndex(0); if ($c2) { $ug2 = [Windows.Media.VisualTreeHelper]::GetParent($c2); if ($ug2 -is [Windows.Controls.Primitives.UniformGrid]) { $ug2.Columns = $(if ($w -ge 1350) { 4 } else { 2 }) } } } } catch {}
+    try { if ($UI.icStatCharts.Items.Count) { $c2 = $UI.icStatCharts.ItemContainerGenerator.ContainerFromIndex(0); if ($c2) { $ug2 = [Windows.Media.VisualTreeHelper]::GetParent($c2); if ($ug2 -is [Windows.Controls.Primitives.UniformGrid]) { $ug2.Columns = $(if ($w -ge 1350) { 4 } else { 2 }) } } } } catch { <# layout nicety while resizing #> }
 })
 if (-not $Settings.PlayerPath) { $z = Find-ZoomPlayer; if ($z) { $Settings.PlayerPath = $z } }
 
@@ -243,7 +243,7 @@ function Select-AllFilms {
 
 $Window.Add_ContentRendered({
     Close-Splash
-    try { $Window.Activate() | Out-Null } catch {}   # make sure it comes to the front, not behind other windows
+    try { $Window.Activate() | Out-Null } catch { <# best effort #> }   # make sure it comes to the front, not behind other windows
     Set-DetailOpen $false   # the panel slides in when you click a poster
     Refresh-Everything
     Select-AllFilms
@@ -276,7 +276,7 @@ $Window.Add_Closing({
             $Settings.WinW2 = $cw; $Settings.WinH2 = $ch
         }
         Save-Settings; Save-User
-        try { Save-PersonDepts } catch {}
+        try { Save-PersonDepts } catch { Write-Log "Couldn't save the people index: $($_.Exception.Message)" }
         if ($Script:FetchStats.SinceSave -gt 0) { Save-Meta }
     } catch { Write-Log "Closing: $($_.Exception.Message)" }
 })
@@ -284,5 +284,5 @@ $Window.Add_Closing({
 Write-Log "Started $AppName $AppVersion (PowerShell $($PSVersionTable.PSVersion))"
 try { [void]$Window.ShowDialog() }
 catch { $ex = $_.Exception; while ($ex.InnerException) { $ex = $ex.InnerException }; Stop-Startup ("The window stopped unexpectedly: " + $ex.Message) }
-foreach ($j in @($Script:Jobs)) { try { $j.PS.Stop(); $j.PS.Dispose(); $j.RS.Dispose() } catch {} }
+foreach ($j in @($Script:Jobs)) { try { $j.PS.Stop(); $j.PS.Dispose(); $j.RS.Dispose() } catch { <# closing down: nothing left to do #> } }
 if ($Script:RestartOnClose) { Start-PictureHouseAgain }

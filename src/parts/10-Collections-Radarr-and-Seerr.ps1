@@ -144,9 +144,9 @@ function Normalize-ServiceUrl([string]$u) {
 
 function Get-HttpErrorDetail($err) {
     $code = 0; $body = ''
-    try { $code = [int]$err.Exception.Response.StatusCode } catch {}
-    try { if ($err.ErrorDetails -and $err.ErrorDetails.Message) { $body = [string]$err.ErrorDetails.Message } } catch {}
-    if (-not $body) { try { $sr = New-Object IO.StreamReader ($err.Exception.Response.GetResponseStream()); $body = $sr.ReadToEnd(); $sr.Dispose() } catch {} }
+    try { $code = [int]$err.Exception.Response.StatusCode } catch { <# probing: no HTTP status #> }
+    try { if ($err.ErrorDetails -and $err.ErrorDetails.Message) { $body = [string]$err.ErrorDetails.Message } } catch { <# probing: no error details #> }
+    if (-not $body) { try { $sr = New-Object IO.StreamReader ($err.Exception.Response.GetResponseStream()); $body = $sr.ReadToEnd(); $sr.Dispose() } catch { <# probing: no response body #> } }
     $body = [regex]::Replace($body, '<[^>]+>', ' ')
     $body = [regex]::Replace($body, '\s+', ' ').Trim()
     if ($body.Length -gt 300) { $body = $body.Substring(0, 300) + '…' }
@@ -213,11 +213,11 @@ function Test-Radarr {
                     $msg += "`n•  $($r.path)$free" + $(if ($r.accessible -eq $false) { '  (not accessible!)' } else { '' })
                 }
             }
-        } catch {}
+        } catch { Write-Log "Couldn't read Radarr's root folders: $($_.Exception.Message)" }
         try {
             $h = @(Invoke-Radarr 'GET' '/health' $null | Where-Object { $_.type -eq 'error' -or $_.type -eq 'warning' })
             if ($h.Count) { $msg += "`n`nRadarr is reporting:"; foreach ($x in ($h | Select-Object -First 5)) { $msg += "`n•  [$($x.type)] $($x.message)" } }
-        } catch {}
+        } catch { Write-Log "Couldn't read Radarr's health: $($_.Exception.Message)" }
         Tell $msg
         Status "Radarr connection OK$(if ($st.version) { ' — version ' + $st.version })."
     } catch { Tell ("Couldn't connect to Radarr.`n`n" + $_.Exception.Message) 'Warning' }

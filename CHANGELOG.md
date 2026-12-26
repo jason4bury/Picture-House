@@ -7,6 +7,12 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.11] - 2026-12-26
+
+### Changed
+- Small problems that used to pass without a word, such as a picture that won't load, Radarr not answering the extra questions in **Test**, an IMDb id that couldn't be looked up in **Fix match**, or the people index not saving on close, are now written to the log (**Utilities → Open the log**). Nothing new pops up, and the app carries on as before.
+- Behind the scenes, the script is split into parts (`src\parts`, `parts\` in the release), loaded in order when Picture House starts. Nothing changes in how it looks or works.
+
 ## [1.10] - 2026-12-25
 
 ### Added

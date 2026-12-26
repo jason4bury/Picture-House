@@ -12,8 +12,8 @@ $ReleasesWork = {
     $out = New-Object Collections.ArrayList
     foreach ($x in $r) {
         if (-not $x -or -not $x.guid) { continue }
-        $age = 0.0; try { $age = [double]$x.ageHours / 24.0 } catch {}
-        if (-not $age) { try { $age = [double]$x.age } catch {} }
+        $age = 0.0; try { $age = [double]$x.ageHours / 24.0 } catch { <# probing: no ageHours #> }
+        if (-not $age) { try { $age = [double]$x.age } catch { <# probing: no age #> } }
         [void]$out.Add(@{
             Guid = [string]$x.guid; IndexerId = [int]$x.indexerId; Title = [string]$x.title; Size = [double]$x.size
             Quality = [string]$x.quality.quality.name; Res = [int]$x.quality.quality.resolution
@@ -247,7 +247,7 @@ $PicksWork = {
     $out = @{}
     # ask Radarr to re-read your download client first, so the % is up to the moment (Radarr otherwise refreshes about once a minute)
     if ($p.Refresh) {
-        try { [void](Invoke-RestMethod -Method Post -Uri "$base/command" -Headers $h -Body '{"name":"RefreshMonitoredDownloads"}' -ContentType 'application/json' -TimeoutSec 20 -UseBasicParsing); Start-Sleep -Seconds 2 } catch {}
+        try { [void](Invoke-RestMethod -Method Post -Uri "$base/command" -Headers $h -Body '{"name":"RefreshMonitoredDownloads"}' -ContentType 'application/json' -TimeoutSec 20 -UseBasicParsing); Start-Sleep -Seconds 2 } catch { <# worker, no log: optional; Radarr refreshes by itself within a minute #> }
     }
     foreach ($pk in @($p.Picks)) {
         $mid = [int]$pk.MovieId

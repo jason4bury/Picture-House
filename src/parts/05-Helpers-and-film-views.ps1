@@ -63,7 +63,7 @@ function Load-Bitmap([string]$path, [int]$w = 0) {
         if ($w -gt 0) { $bi.DecodePixelWidth = $w }
         $bi.EndInit()
         return $bi
-    } catch { return $null }
+    } catch { Write-Log "Couldn't load the picture ${path}: $($_.Exception.Message)"; return $null }
 }
 
 function Get-FromSource($src, [string]$flag) {

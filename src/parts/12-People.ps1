@@ -183,7 +183,7 @@ $DeptWork = {
                 $w[$id] = @{ D = @($cr | Where-Object { ([string]$_.Role).StartsWith('Director') -and [int]$_.Votes -ge 5 } | ForEach-Object { [int]$_.Id })
                              A = @($cr | Where-Object { [string]$_.Role -ne 'Director' -and [int]$_.Votes -ge 20 -and -not ([string]$_.Role -match '(him|her)self') } | ForEach-Object { [int]$_.Id }) }
             }
-        } catch {}
+        } catch { }   # worker, no log: a damaged person file is skipped and fetched again later
     }
     $sync.Result = @{ Depts = $d; Works = $w }
 }

@@ -5,7 +5,7 @@
 #  Shared code — loaded into the main window AND into every background worker
 # =====================================================================================
 $SharedCode = @'
-try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { <# older .NET already has TLS 1.2 on, or can't; requests say if they fail #> }
 
 $Global:PH_SkipDirs = @('extras','featurettes','behind the scenes','deleted scenes','interviews','scenes','shorts',
                        'trailers','other','others','sample','samples','subs','subtitles','artwork','metadata',
@@ -121,7 +121,7 @@ function PH-MakeThumb([string]$src, [string]$destDir, [int]$width) {
             $bmp.Dispose()
         } finally { $img.Dispose(); $ms.Dispose() }
         return $dest
-    } catch { return $null }
+    } catch { return $null }   # no log in the workers: the film just keeps the picture it had
 }
 
 # Picture width straight from an MKV file's header (Windows itself can't read MKV details)
@@ -170,7 +170,7 @@ function PH-MkvWidth([string]$path) {
             [void]$fs.Seek($sz, [IO.SeekOrigin]::Current)
         }
         return 0
-    } catch { return 0 }
+    } catch { return 0 }   # probing: 0 means "not known", and the next way of finding the width is tried
     finally { if ($fs) { $fs.Dispose() } }
 }
 
@@ -239,7 +239,7 @@ function PH-ReadNfo([string]$path) {
         $meta.Country = PH-X $m 'country'
         $w = PH-X $m 'fileinfo/streamdetails/video/width'; if ($w -match '^\d+$') { $meta.Width = [int]$w }
         return $meta
-    } catch { return $null }
+    } catch { return $null }   # no log in the workers: an unreadable .nfo is skipped and TMDb is used instead
 }
 
 function PH-Tmdb([string]$key, [string]$path, [hashtable]$q) {
@@ -252,7 +252,7 @@ function PH-Tmdb([string]$key, [string]$path, [hashtable]$q) {
     for ($try = 0; $try -lt 3; $try++) {
         try { return (Invoke-RestMethod -Uri $url -Headers $headers -TimeoutSec 25 -UseBasicParsing) }
         catch {
-            $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}
+            $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { <# no HTTP status: treated as a general failure below #> }
             if ($code -eq 429) { Start-Sleep -Seconds 2; continue }
             if ($code -eq 404) { return $null }
             if ($code -eq 401) { throw 'TMDb rejected the API key (401).' }
@@ -276,7 +276,7 @@ function PH-Download([string]$url, [string]$dest) {
         $wc.Dispose()
         Move-Item -LiteralPath ($dest + '.part') -Destination $dest -Force
         return $dest
-    } catch { return $null }
+    } catch { return $null }   # no log in the workers: callers treat $null as "no picture" and try again later
 }
 
 function PH-TmdbSearch([string]$key, [string]$title, [int]$year, [string]$lang) {

@@ -161,13 +161,13 @@ function New-ProgressBody($rows) {
 }
 
 function Write-ChartError([string]$name, $err) {
-    $pos = ''; try { $pos = $err.InvocationInfo.PositionMessage } catch {}
-    $st = ''; try { $st = $err.ScriptStackTrace } catch {}
+    $pos = ''; try { $pos = $err.InvocationInfo.PositionMessage } catch { <# probing: no position #> }
+    $st = ''; try { $st = $err.ScriptStackTrace } catch { <# probing: no stack trace #> }
     Write-Log ("Chart '$name' failed: " + $err.Exception.Message + "`n" + $pos + "`n" + $st)
     $note = "<Border $XNS Background=""#FFFCF6"" BorderBrush=""#E2D9C9"" BorderThickness=""1"" CornerRadius=""10"" Padding=""18,16"" Margin=""0,0,14,14""><StackPanel>" +
             "<TextBlock Text=""$(X $name)"" FontFamily=""Georgia"" FontSize=""19""/>" +
             "<TextBlock Text=""Couldn't draw this chart — details are in the log (Utilities → Open the log)"" Foreground=""#7B7266"" FontStyle=""Italic"" Margin=""0,6,0,0""/></StackPanel></Border>"
-    try { [void]$UI.ugCharts.Children.Add([Windows.Markup.XamlReader]::Parse((Convert-PHColour $note))) } catch {}
+    try { [void]$UI.ugCharts.Children.Add([Windows.Markup.XamlReader]::Parse((Convert-PHColour $note))) } catch { <# the failure is already logged above #> }
 }
 
 function Build-StatCharts($vis) {

@@ -130,7 +130,7 @@ function Show-BigPoster([string]$key) {
                 # only swap in if this is still the poster being shown
                 $bi.Add_DownloadCompleted({ if ($UI.gridBigPoster.Visibility -eq 'Visible' -and [string]$this.UriSource -eq $Script:BigPosterUri) { $UI.imgBigPoster.Source = $this } })
             } else { $hi = $bi }
-        } catch {}
+        } catch { <# the sharper copy is optional; the one already showing stays #> }
     }
     if ($hi) { $UI.imgBigPoster.Source = $hi }
     if (-not $UI.imgBigPoster.Source) { return }
@@ -431,7 +431,7 @@ function Show-FixMatch([string]$key) {
         $d = $Script:Dlg; $idText = $d.Id.Text.Trim()
         if ($idText -match '^\d+$') { $d.Result = @{ Tmdb = [int]$idText } }
         elseif ($idText -match '^(tt\d+)$') {
-            try { $f = PH-Tmdb $Settings.TmdbKey "/find/$idText" @{ external_source = 'imdb_id' }; if ($f -and @($f.movie_results).Count) { $d.Result = @{ Tmdb = [int]@($f.movie_results)[0].id } } } catch {}
+            try { $f = PH-Tmdb $Settings.TmdbKey "/find/$idText" @{ external_source = 'imdb_id' }; if ($f -and @($f.movie_results).Count) { $d.Result = @{ Tmdb = [int]@($f.movie_results)[0].id } } } catch { Write-Log "Couldn't look up $idText on TMDb: $($_.Exception.Message)" }
             if (-not $d.Result) { Tell "TMDb doesn't know $idText." 'Information' $d.Win; return }
         }
         elseif ($d.List.SelectedItem) { $d.Result = @{ Tmdb = [int]$d.List.SelectedItem.Id } }

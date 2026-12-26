@@ -251,12 +251,15 @@ function Find-ZoomPlayer {
     try {
         $reg = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\zplayer.exe', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\zplayer.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($reg -and $reg.'(default)' -and (Test-Path -LiteralPath $reg.'(default)')) { return $reg.'(default)' }
-    } catch {}
+    } catch { }   # probing: Zoom Player may not be installed
     return $null
 }
 
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
+
+New in 1.11 (26 December 2026)
+•  Small problems that used to pass silently, such as a picture that won't load or Radarr not answering a question, are now written to the log (Utilities → Open the log).
 
 New in 1.10 (25 December 2026)
 •  A Clear button beside the search box, the People search box and the Fix match search box (Esc does the same in the first two).

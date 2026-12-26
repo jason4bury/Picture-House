@@ -133,7 +133,7 @@ $RadarrListWork = {
     $sync.Status = 'Asking Radarr about your films…'
     $h = @{ 'X-Api-Key' = $p.Key; Accept = 'application/json' }
     $profiles = @{}
-    try { foreach ($q in (Invoke-RestMethod -Uri ($p.Url + '/api/v3/qualityprofile') -Headers $h -TimeoutSec 60 -UseBasicParsing)) { $profiles[[string]$q.id] = [string]$q.name } } catch {}
+    try { foreach ($q in (Invoke-RestMethod -Uri ($p.Url + '/api/v3/qualityprofile') -Headers $h -TimeoutSec 60 -UseBasicParsing)) { $profiles[[string]$q.id] = [string]$q.name } } catch { <# worker, no log: optional; films just show no profile name #> }
     $r = Invoke-RestMethod -Uri ($p.Url + '/api/v3/movie') -Headers $h -TimeoutSec 120 -UseBasicParsing
     $out = @{}
     foreach ($m in $r) {
@@ -175,7 +175,7 @@ $RadarrWatchWork = {
         $t0 = Get-Date
         while (((Get-Date) - $t0).TotalSeconds -lt 240 -and -not $sync.Cancel) {
             $sync.Status = "Radarr is searching for $($p.Title)…" + $(if ($state) { "  ($state)" } else { '' })
-            try { $c = Invoke-RestMethod -Uri "$base/command/$($p.CmdId)" -Headers $h -TimeoutSec 20 -UseBasicParsing; $state = [string]$c.status; $msg = [string]$c.message } catch {}
+            try { $c = Invoke-RestMethod -Uri "$base/command/$($p.CmdId)" -Headers $h -TimeoutSec 20 -UseBasicParsing; $state = [string]$c.status; $msg = [string]$c.message } catch { <# worker, no log: asked again in 3 seconds #> }
             if ($state -in @('completed', 'failed', 'aborted', 'cancelled', 'orphaned')) { break }
             Start-Sleep -Seconds 3
         }
@@ -189,7 +189,7 @@ $RadarrWatchWork = {
             foreach ($q in (Invoke-RestMethod -Uri "$base/queue/details?movieId=$($p.MovieId)" -Headers $h -TimeoutSec 20 -UseBasicParsing)) {
                 if ($q -and $q.title) { $grab = @{ Release = [string]$q.title; Quality = [string]$q.quality.quality.name; Size = [double]$q.size; Client = [string]$q.downloadClient; State = [string]$q.status }; break }
             }
-        } catch {}
+        } catch { }   # worker, no log: the history is tried next
         if (-not $grab) {
             try {
                 foreach ($e in (Invoke-RestMethod -Uri "$base/history/movie?movieId=$($p.MovieId)&eventType=1" -Headers $h -TimeoutSec 20 -UseBasicParsing)) {
@@ -198,7 +198,7 @@ $RadarrWatchWork = {
                     if ($e.date -is [datetime]) { $d = $e.date.ToUniversalTime() } else { [void][datetime]::TryParse([string]$e.date, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal, [ref]$d) }
                     if ($d -ge $since) { $grab = @{ Release = [string]$e.sourceTitle; Quality = [string]$e.quality.quality.name; Size = 0; Client = ''; State = 'grabbed' }; break }
                 }
-            } catch {}
+            } catch { }   # worker, no log: tried again on the next round
         }
         if (-not $grab -and $i -lt $tries - 1) { Start-Sleep -Seconds 5 }
     }

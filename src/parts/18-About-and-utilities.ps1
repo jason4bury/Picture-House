@@ -67,7 +67,7 @@ function Show-About {
     $dw.FindName('aWiki').Add_Click({ Open-Url 'https://www.wikidata.org/' })
     $dw.FindName('aRepo').Add_Click({ Open-Url 'https://github.com/jason4bury/Picture-House' })
     $dw.FindName('aClose').Add_Click({ $Script:AboutWin.Close() })
-    $dw.FindName('aHistory').Add_Click({ $Script:AboutWin.Close(); Select-Tab 'Settings'; try { $UI.spSettingsAbout.BringIntoView() } catch {} })
+    $dw.FindName('aHistory').Add_Click({ $Script:AboutWin.Close(); Select-Tab 'Settings'; try { $UI.spSettingsAbout.BringIntoView() } catch { <# scrolling is only a nicety #> } })
     $Script:AboutWin = $dw
     [void]$dw.ShowDialog()
     $Script:AboutWin = $null
