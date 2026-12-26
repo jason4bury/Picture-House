@@ -10,7 +10,7 @@ A film library for the films on your NAS: posters, film info, cast, collections,
 
 ## ✨ Features
 
-Picture House reads your film folders over the network and turns them into a browsable, searchable library. It's a single PowerShell script with a WPF interface.
+Picture House reads your film folders over the network and turns them into a browsable, searchable library. It's a PowerShell script with a WPF interface (the script loads its parts from `src\parts`, in order).
 
 - **Library**: a poster wall or list, grouped by shelf, decade, letter or genre. Filter by unwatched, favourites, watchlist, genre, decade or quality. Search finds titles, people and genres.
 - **Film panel**: backdrop, plot, cast and crew, trailer, TMDb/IMDb links, awards, your star rating, notes, watched / favourite / watchlist, play history, Fix match and Move to shelf.
