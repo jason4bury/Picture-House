@@ -1,7 +1,7 @@
 ﻿<#
     Picture House — a film library for the NAS
     -------------------------------------------
-    Version : 1.11 (26 Dec 2026)
+    Version : 1.12 (26 Dec 2026)
     Author  : Jason Rhodes
     Licence : MIT (see LICENSE)
     Needs   : Windows PowerShell 5.1, .NET Framework 4.7.2+ (WPF)
@@ -132,10 +132,10 @@ $ComboStyles = @'
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Thumb">
-            <Border x:Name="t" Background="#CFC4B1" CornerRadius="4"/>
+            <Border x:Name="t" Background="#877F73" CornerRadius="4"/>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t" Property="Background" Value="#A89C87"/></Trigger>
-              <Trigger Property="IsDragging" Value="True"><Setter TargetName="t" Property="Background" Value="#8C8070"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t" Property="Background" Value="#6E675D"/></Trigger>
+              <Trigger Property="IsDragging" Value="True"><Setter TargetName="t" Property="Background" Value="#58524A"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -265,7 +265,7 @@ $ComboStyles = @'
 '@
 
 $AppName    = 'Picture House'
-$AppVersion = '1.11'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
+$AppVersion = '1.12'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
 $AppId      = 'jason4bury.Picture-House'   # taskbar ID; the same as the shortcut's (src\New-PictureHouseShortcut.ps1)
 
 # ---- WPF needs an STA thread -------------------------------------------------------
@@ -533,6 +533,7 @@ $Script:DarkColours = @{
     '#EFE6D6' = '#2B2621'; '#ECE3D2' = '#332D26'; '#E3D7C2' = '#3A342C'; '#E2D9C9' = '#3E3830'; '#D8CCB7' = '#4A4339'
     '#1F1B16' = '#EDE5D8'; '#2B2620' = '#E4DBCD'; '#2E2924' = '#DDD3C4'; '#4A433B' = '#CFC5B6'; '#5B5348' = '#BFB5A6'
     '#7B7266' = '#A89F92'; '#9C9385' = '#8A8174'; '#1F1B17' = '#24524F'
+    '#877F73' = '#CFC4B1'; '#6E675D' = '#A89C87'; '#58524A' = '#8C8070'   # scrollbar thumb: darker in the light look, unchanged in the dark
 }
 $Script:LookMode = 'Light'
 try {

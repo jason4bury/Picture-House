@@ -7,6 +7,11 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.12] - 2026-12-26
+
+### Changed
+- Easier-to-see scrollbars in the light look: the scrollbar handle is darker, so it stands out from the page. The dark look is unchanged.
+
 ## [1.11] - 2026-12-26
 
 ### Changed

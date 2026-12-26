@@ -258,6 +258,9 @@ function Find-ZoomPlayer {
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
 
+New in 1.12 (26 December 2026)
+•  Easier-to-see scrollbars in the light look: the scrollbar handle is darker, so it stands out from the page.
+
 New in 1.11 (26 December 2026)
 •  Small problems that used to pass silently, such as a picture that won't load or Radarr not answering a question, are now written to the log (Utilities → Open the log).
 
