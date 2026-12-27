@@ -6,7 +6,7 @@
 
 A film library for the films on your NAS: posters, film info, cast, collections, stats, and your own watched history and ratings, in a PowerShell/WPF window on your PC.
 
-![Version](https://img.shields.io/badge/version-v1.12-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Picture-House)
+![Version](https://img.shields.io/badge/version-v1.13-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Picture-House)
 
 ## ✨ Features
 

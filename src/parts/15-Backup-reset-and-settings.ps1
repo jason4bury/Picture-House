@@ -258,6 +258,9 @@ function Find-ZoomPlayer {
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
 
+New in 1.13 (27 December 2026)
+•  Help has a new look, like Download Queue Board's: buttons along the top for each topic, a big title for the page, headings in red, and bullets and numbers. The wording is the same, just grouped into pages.
+
 New in 1.12 (26 December 2026)
 •  Easier-to-see scrollbars in the light look: the scrollbar handle is darker, so it stands out from the page.
 
