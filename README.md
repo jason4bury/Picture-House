@@ -40,7 +40,7 @@ Picture House reads your film folders over the network and turns them into a bro
 
 ## 📦 Installation
 
-1. Download `Picture-House-v1.12.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Picture-House-v1.13.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Picture House.cmd** in the unzipped folder. It makes a **Picture House** shortcut there and in the Start menu, and starts Picture House. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.
