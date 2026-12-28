@@ -265,7 +265,7 @@ $ComboStyles = @'
 '@
 
 $AppName    = 'Picture House'
-$AppVersion = '1.13'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
+$AppVersion = '1.14'   # <major>.<two-digit minor>; matches CHANGELOG.md and the release folder name
 $AppId      = 'jason4bury.Picture-House'   # taskbar ID; the same as the shortcut's (src\New-PictureHouseShortcut.ps1)
 
 # ---- WPF needs an STA thread -------------------------------------------------------
@@ -433,7 +433,7 @@ namespace HomeTools {
 try {
     Add-Type -Namespace 'PictureHouse' -Name 'Shell' -MemberDefinition '[DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);'
     [void][PictureHouse.Shell]::SetCurrentProcessExplicitAppUserModelID($AppId)
-} catch { }  # optional: without it the taskbar shows PowerShell's icon
+} catch { Write-Verbose ('Carried on after a small problem' + ': ' + $_.Exception.Message) }  # optional: without it the taskbar shows PowerShell's icon
 
 # ---- The Picture House icon (window, taskbar, splash) — drawn here, so there's no image file to lose ----
 function New-AppIcon([int]$size = 256) {
@@ -482,7 +482,7 @@ $Script:AppIcon = $null
 if ($PSScriptRoot) {
     foreach ($ico in @((Join-Path $PSScriptRoot 'assets\Picture-House.ico'), (Join-Path (Split-Path -Parent $PSScriptRoot) 'assets\Picture-House.ico'))) {
         if (-not (Test-Path -LiteralPath $ico)) { continue }
-        try { $Script:AppIcon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$ico, [Windows.Media.Imaging.BitmapCreateOptions]::None, [Windows.Media.Imaging.BitmapCacheOption]::OnLoad); break } catch { <# a damaged .ico: the drawn icon is used instead #> }
+        try { $Script:AppIcon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$ico, [Windows.Media.Imaging.BitmapCreateOptions]::None, [Windows.Media.Imaging.BitmapCacheOption]::OnLoad); break } catch { Write-Verbose ('a damaged .ico: the drawn icon is used instead' + ': ' + $_.Exception.Message) }
     }
 }
 if (-not $Script:AppIcon) { try { $Script:AppIcon = New-AppIcon 256 } catch { $Script:AppIcon = $null } }
@@ -503,8 +503,8 @@ try {
     $sp.Show()
     $sp.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Background)   # let it paint now
     $Script:Splash = $sp
-} catch { }  # best effort: the opening card is only a courtesy; the main window still opens
-function Close-Splash { if ($Script:Splash) { try { $Script:Splash.Close() } catch { <# already closed #> }; $Script:Splash = $null } }
+} catch { Write-Verbose ('Carried on after a small problem' + ': ' + $_.Exception.Message) }  # best effort: the opening card is only a courtesy; the main window still opens
+function Close-Splash { if ($Script:Splash) { try { $Script:Splash.Close() } catch { Write-Verbose ('already closed' + ': ' + $_.Exception.Message) }; $Script:Splash = $null } }
 
 # ---- Folders ------------------------------------------------------------------------
 # $Base is where the script is (src\ in the repo, "Builds\Picture House v1.xx" for a release). Picture House's
@@ -561,7 +561,7 @@ function Set-PHTitleBar($Win) {
         $hwnd = (New-Object Windows.Interop.WindowInteropHelper($Win)).Handle
         $v = 1
         if ($hwnd -ne [IntPtr]::Zero) { [void][PictureHouse.Dwm]::DwmSetWindowAttribute($hwnd, 20, [ref]$v, 4) }
-    } catch { }  # cosmetic: older Windows keeps a light title bar
+    } catch { Write-Verbose ('Carried on after a small problem' + ': ' + $_.Exception.Message) }  # cosmetic: older Windows keeps a light title bar
 }
 
 function Write-Log([string]$msg) {
@@ -570,7 +570,7 @@ function Write-Log([string]$msg) {
             Move-Item -LiteralPath $Files.Log -Destination ($Files.Log + '.old') -Force
         }
         Add-Content -LiteralPath $Files.Log -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + '  ' + $msg) -Encoding UTF8
-    } catch { }  # the log itself can't be written, so there's nowhere to say so
+    } catch { Write-Verbose ('Carried on after a small problem' + ': ' + $_.Exception.Message) }  # the log itself can't be written, so there's nowhere to say so
 }
 function Stop-Startup([string]$why) {
     # something stopped the window from being built — say so instead of vanishing
@@ -664,7 +664,7 @@ function Show-PHMessage([string]$msg, [string]$kind = 'Information', [string[]]$
     $dx = [xml](Convert-PHColour $dx.OuterXml)
     $dw = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $dx))
     $dw.Add_SourceInitialized({ Set-PHTitleBar $this })
-    if ($Script:AppIcon) { try { $dw.Icon = $Script:AppIcon } catch { <# cosmetic: the window keeps the default icon #> } }
+    if ($Script:AppIcon) { try { $dw.Icon = $Script:AppIcon } catch { Write-Verbose ('cosmetic: the window keeps the default icon' + ': ' + $_.Exception.Message) } }
     if ($owner) { try { $dw.Owner = $owner } catch { $owner = $null } }
     if (-not $owner) { $dw.WindowStartupLocation = 'CenterScreen'; $dw.Topmost = $true; $dw.ShowInTaskbar = $true }
     $bc = New-Object Windows.Media.BrushConverter
@@ -683,7 +683,7 @@ function Show-PHMessage([string]$msg, [string]$kind = 'Information', [string[]]$
         $b.Add_Click({ param($s, $e) $w = [Windows.Window]::GetWindow($s); $w.Tag = [string]$s.Tag; $w.Close() })
         [void]$panel.Children.Add($b)
     }
-    $dw.Add_ContentRendered({ param($s, $e) try { $s.FindName('mButtons').Children[$s.FindName('mButtons').Children.Count - 1].Focus() | Out-Null } catch { <# focus is only a nicety #> } })
+    $dw.Add_ContentRendered({ param($s, $e) try { $s.FindName('mButtons').Children[$s.FindName('mButtons').Children.Count - 1].Focus() | Out-Null } catch { Write-Verbose ('focus is only a nicety' + ': ' + $_.Exception.Message) } })
     [void]$dw.ShowDialog()
     if ($dw.Tag) { return [string]$dw.Tag }
     return $cancel
@@ -702,7 +702,7 @@ function Move-OldDataFolder {
     if (-not $old) { return }
     Write-Log "Moving data from $old to $DataDir…"
     if ($Script:Splash) {
-        try { $Script:Splash.Content.Children[1].Text = 'Moving your data to its new home…'; $Script:Splash.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Background) } catch { <# the opening card may already be closed #> }
+        try { $Script:Splash.Content.Children[1].Text = 'Moving your data to its new home…'; $Script:Splash.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Background) } catch { Write-Verbose ('the opening card may already be closed' + ': ' + $_.Exception.Message) }
     }
     try {
         $items = @(Get-ChildItem -LiteralPath $old -Force | Sort-Object { $_.Name -eq 'settings.json' })
@@ -729,9 +729,9 @@ foreach ($d in @($CacheDir, (Join-Path $CacheDir 'posters'), (Join-Path $CacheDi
 Write-Log "Opening Picture House $AppVersion (process $PID)…"
 # tidy the Data folder: files older versions used, and keep the launch log short
 foreach ($old in 'people-depts.json', 'console.log') { $f = Join-Path $DataDir $old; if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
-try { $ll = Join-Path $DataDir 'launch.log'; if (Test-Path -LiteralPath $ll) { $lines = @(Get-Content -LiteralPath $ll); if ($lines.Count -gt 200) { Set-Content -LiteralPath $ll -Value ($lines | Select-Object -Last 200) } } } catch { <# best effort: a long launch log does no harm #> }
+try { $ll = Join-Path $DataDir 'launch.log'; if (Test-Path -LiteralPath $ll) { $lines = @(Get-Content -LiteralPath $ll); if ($lines.Count -gt 200) { Set-Content -LiteralPath $ll -Value ($lines | Select-Object -Last 200) } } } catch { Write-Verbose ('best effort: a long launch log does no harm' + ': ' + $_.Exception.Message) }
 # keep only the last few launcher console logs (empty ones mean that start was fine)
-try { Get-ChildItem -LiteralPath $DataDir -Filter 'console-*.log' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -Skip 10 | Remove-Item -Force -ErrorAction SilentlyContinue } catch { <# best effort: old console logs are tried again next start #> }
+try { Get-ChildItem -LiteralPath $DataDir -Filter 'console-*.log' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -Skip 10 | Remove-Item -Force -ErrorAction SilentlyContinue } catch { Write-Verbose ('best effort: old console logs are tried again next start' + ': ' + $_.Exception.Message) }
 
 # Picture House is split into parts in parts\ (src\parts in the repo), loaded here in this order into
 # this script's own scope, so they work exactly as one script. Each part says at its top what it holds.

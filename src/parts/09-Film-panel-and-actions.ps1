@@ -130,7 +130,7 @@ function Show-BigPoster([string]$key) {
                 # only swap in if this is still the poster being shown
                 $bi.Add_DownloadCompleted({ if ($UI.gridBigPoster.Visibility -eq 'Visible' -and [string]$this.UriSource -eq $Script:BigPosterUri) { $UI.imgBigPoster.Source = $this } })
             } else { $hi = $bi }
-        } catch { <# the sharper copy is optional; the one already showing stays #> }
+        } catch { Write-Verbose ('the sharper copy is optional; the one already showing stays' + ': ' + $_.Exception.Message) }
     }
     if ($hi) { $UI.imgBigPoster.Source = $hi }
     if (-not $UI.imgBigPoster.Source) { return }

@@ -251,12 +251,15 @@ function Find-ZoomPlayer {
     try {
         $reg = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\zplayer.exe', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\zplayer.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($reg -and $reg.'(default)' -and (Test-Path -LiteralPath $reg.'(default)')) { return $reg.'(default)' }
-    } catch { }   # probing: Zoom Player may not be installed
+    } catch { Write-Verbose ('Carried on after a small problem' + ': ' + $_.Exception.Message) }   # probing: Zoom Player may not be installed
     return $null
 }
 
 $AboutText = @"
 Picture House $AppVersion — a film library for the shelves on your NAS.
+
+New in 1.14 (28 December 2026)
+•  Behind the scenes only: each place that quietly steps past a small problem now says what it was. Nothing works differently.
 
 New in 1.13 (27 December 2026)
 •  Help has a new look, like Download Queue Board's: buttons along the top for each topic, a big title for the page, headings in red, and bullets and numbers. The wording is the same, just grouped into pages.

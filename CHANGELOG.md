@@ -7,6 +7,11 @@ The same list is in the app under **Settings → Version history**.
 
 ## [Unreleased]
 
+## [1.14] - 2026-12-28
+
+### Changed
+- Behind the scenes: each place that quietly steps past a small problem now says what it was (shown with -Verbose). Nothing works differently.
+
 ## [1.13] - 2026-12-27
 
 ### Changed

@@ -35,8 +35,8 @@ function Pump-Jobs {
             if ($job.OnItem) { try { & $job.OnItem $item } catch { Write-Log "OnItem ($($job.Name)): $($_.Exception.Message)" } }
         }
         if ($job.Sync.Done -and $job.Sync.Queue.IsEmpty) {
-            try { [void]$job.PS.EndInvoke($job.Handle) } catch { <# the worker's own errors are in $job.Sync.Error, logged below #> }
-            try { $job.PS.Dispose(); $job.RS.Close(); $job.RS.Dispose() } catch { <# disposing: nothing left to do #> }
+            try { [void]$job.PS.EndInvoke($job.Handle) } catch { Write-Verbose ('the worker''s own errors are in $job.Sync.Error, logged below' + ': ' + $_.Exception.Message) }
+            try { $job.PS.Dispose(); $job.RS.Close(); $job.RS.Dispose() } catch { Write-Verbose ('disposing: nothing left to do' + ': ' + $_.Exception.Message) }
             $Script:Jobs.Remove($job)
             if ($job.Sync.Error) { Write-Log "$($job.Name): $($job.Sync.Error)" }
             if ($UI.txtStatus.Text.StartsWith([string]$job.Sync.Status)) { $UI.txtStatus.Text = '' }   # don't leave 'Getting…' behind
@@ -221,13 +221,13 @@ $ScanWork = {
                 $item = $ns.ParseName([IO.Path]::GetFileName($file))
                 if ($item) {
                     $w = 0; $h = 0
-                    try { $w = [int]$item.ExtendedProperty('System.Video.FrameWidth') } catch { <# probing: no width from Windows #> }
-                    try { $h = [int]$item.ExtendedProperty('System.Video.FrameHeight') } catch { <# probing: no height from Windows #> }
+                    try { $w = [int]$item.ExtendedProperty('System.Video.FrameWidth') } catch { Write-Verbose ('probing: no width from Windows' + ': ' + $_.Exception.Message) }
+                    try { $h = [int]$item.ExtendedProperty('System.Video.FrameHeight') } catch { Write-Verbose ('probing: no height from Windows' + ': ' + $_.Exception.Message) }
                     if ($w -gt 0) { $res = PH-ResFromWidth $w }
                     elseif ($h -gt 0) { $res = $(if ($h -ge 1600) { '4K' } elseif ($h -ge 1000) { '1080p' } elseif ($h -ge 700) { '720p' } else { 'SD' }) }
                 }
             }
-        } catch { }   # probing, once per video in the scan worker (no log): a blank is tried again next scan
+        } catch { Write-Verbose ('Carried on after a small problem' + ': ' + $_.Exception.Message) }   # probing, once per video in the scan worker (no log): a blank is tried again next scan
         $script:probed++
         if ($res) { $knownRes[$k] = $res }   # blanks aren't remembered, so they're tried again next scan
         return $res
@@ -284,7 +284,7 @@ $ScanWork = {
             if ($disc -eq 'DVD') { $vt = Join-Path $di.FullName 'VIDEO_TS'; $rec.File = Join-Path $vt 'VIDEO_TS.IFO'; $rec.Res = 'SD'; $sub = $vt }
             else { $bd = Join-Path $di.FullName 'BDMV'; $rec.File = Join-Path $bd 'index.bdmv'; $rec.Res = '1080p'; $sub = $bd }
             $sz = [long]0
-            try { foreach ($f in [IO.Directory]::EnumerateFiles($sub, '*', [IO.SearchOption]::AllDirectories)) { $sz += (New-Object IO.FileInfo $f).Length } } catch { <# scan worker, no log: the size counts what could be read #> }
+            try { foreach ($f in [IO.Directory]::EnumerateFiles($sub, '*', [IO.SearchOption]::AllDirectories)) { $sz += (New-Object IO.FileInfo $f).Length } } catch { Write-Verbose ('scan worker, no log: the size counts what could be read' + ': ' + $_.Exception.Message) }
             $rec.Size = $sz; $rec.Ext = $disc; $rec.Added = $di.CreationTime.ToString('s')
             if ($di.Name -match '(?i)(2160p|4k|uhd)') { $rec.Res = '4K' }
         } else {
@@ -321,7 +321,7 @@ $ScanWork = {
             $subName = $sub.Name
             $childName = $subName; if ($depth -gt 0) { $childName = "$shelf › $subName" }
             # DVD / Blu-ray folder rips
-            $raw = @(); try { $raw = @($sub.GetDirectories()) } catch { <# scan worker, no log: Get-Files below lists an unreadable folder under Health #> }
+            $raw = @(); try { $raw = @($sub.GetDirectories()) } catch { Write-Verbose ('scan worker, no log: Get-Files below lists an unreadable folder under Health' + ': ' + $_.Exception.Message) }
             if (@($raw | Where-Object { $_.Name -ieq 'VIDEO_TS' }).Count) { Add-FolderFilm $sub (Get-Files $sub) $null $shelf $root 'DVD'; continue }
             if (@($raw | Where-Object { $_.Name -ieq 'BDMV' }).Count) { Add-FolderFilm $sub (Get-Files $sub) $null $shelf $root 'Blu-ray'; continue }
             $sf = Get-Files $sub
@@ -362,7 +362,7 @@ $ScanWork = {
         $sync.Status = "Opening $root …"
         $di = New-Object IO.DirectoryInfo $root
         $ok = $false
-        try { $ok = $di.Exists } catch { <# $ok stays false, and the folder is listed as not reachable #> }
+        try { $ok = $di.Exists } catch { Write-Verbose ('$ok stays false, and the folder is listed as not reachable' + ': ' + $_.Exception.Message) }
         if (-not $ok) { [void]$failedRoots.Add($root); [void]$errors.Add(@{ Type = 'NAS folder not reachable'; Path = $root; Shelf = ''; Detail = 'Is the NAS on and the share available?' }); continue }
         $leaf = $di.Name; if (-not $leaf) { $leaf = $root }
         Scan-Container $di $leaf 0 $root

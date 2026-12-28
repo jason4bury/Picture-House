@@ -260,10 +260,10 @@ $UI.spStats.Add_SizeChanged({
     $w = $UI.spStats.ActualWidth
     $UI.ugCharts.Columns = $(if ($w -ge 1350) { 3 } else { 2 })
     $ug = $null
-    try { $p = $UI.icStatCards.ItemContainerGenerator; if ($UI.icStatCards.Items.Count) { $c = $p.ContainerFromIndex(0); if ($c) { $ug = [Windows.Media.VisualTreeHelper]::GetParent($c) } } } catch { <# layout nicety while resizing #> }
+    try { $p = $UI.icStatCards.ItemContainerGenerator; if ($UI.icStatCards.Items.Count) { $c = $p.ContainerFromIndex(0); if ($c) { $ug = [Windows.Media.VisualTreeHelper]::GetParent($c) } } } catch { Write-Verbose ('layout nicety while resizing' + ': ' + $_.Exception.Message) }
     if ($ug -is [Windows.Controls.Primitives.UniformGrid]) { $ug.Columns = $(if ($w -lt 780) { 3 } else { 6 }) }
     # top lists: four across when wide, two when narrower
-    try { if ($UI.icStatCharts.Items.Count) { $c2 = $UI.icStatCharts.ItemContainerGenerator.ContainerFromIndex(0); if ($c2) { $ug2 = [Windows.Media.VisualTreeHelper]::GetParent($c2); if ($ug2 -is [Windows.Controls.Primitives.UniformGrid]) { $ug2.Columns = $(if ($w -ge 1350) { 4 } else { 2 }) } } } } catch { <# layout nicety while resizing #> }
+    try { if ($UI.icStatCharts.Items.Count) { $c2 = $UI.icStatCharts.ItemContainerGenerator.ContainerFromIndex(0); if ($c2) { $ug2 = [Windows.Media.VisualTreeHelper]::GetParent($c2); if ($ug2 -is [Windows.Controls.Primitives.UniformGrid]) { $ug2.Columns = $(if ($w -ge 1350) { 4 } else { 2 }) } } } } catch { Write-Verbose ('layout nicety while resizing' + ': ' + $_.Exception.Message) }
 })
 if (-not $Settings.PlayerPath) { $z = Find-ZoomPlayer; if ($z) { $Settings.PlayerPath = $z } }
 
@@ -283,7 +283,7 @@ function Select-AllFilms {
 
 $Window.Add_ContentRendered({
     Close-Splash
-    try { $Window.Activate() | Out-Null } catch { <# best effort #> }   # make sure it comes to the front, not behind other windows
+    try { $Window.Activate() | Out-Null } catch { Write-Verbose ('best effort' + ': ' + $_.Exception.Message) }   # make sure it comes to the front, not behind other windows
     Set-DetailOpen $false   # the panel slides in when you click a poster
     Refresh-Everything
     Select-AllFilms
@@ -324,5 +324,5 @@ $Window.Add_Closing({
 Write-Log "Started $AppName $AppVersion (PowerShell $($PSVersionTable.PSVersion))"
 try { [void]$Window.ShowDialog() }
 catch { $ex = $_.Exception; while ($ex.InnerException) { $ex = $ex.InnerException }; Stop-Startup ("The window stopped unexpectedly: " + $ex.Message) }
-foreach ($j in @($Script:Jobs)) { try { $j.PS.Stop(); $j.PS.Dispose(); $j.RS.Dispose() } catch { <# closing down: nothing left to do #> } }
+foreach ($j in @($Script:Jobs)) { try { $j.PS.Stop(); $j.PS.Dispose(); $j.RS.Dispose() } catch { Write-Verbose ('closing down: nothing left to do' + ': ' + $_.Exception.Message) } }
 if ($Script:RestartOnClose) { Start-PictureHouseAgain }

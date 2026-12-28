@@ -23,7 +23,7 @@ $Window.Dispatcher.Add_UnhandledException({
     param($s, $e)
     Write-Log ("UI error: " + $e.Exception.ToString())
     $e.Handled = $true
-    try { $UI.txtStatus.Text = 'Something went wrong — details are in the log (Utilities → Open the log)' } catch { <# the error is already logged above; the status bar may not exist yet #> }
+    try { $UI.txtStatus.Text = 'Something went wrong — details are in the log (Utilities → Open the log)' } catch { Write-Verbose ('the error is already logged above; the status bar may not exist yet' + ': ' + $_.Exception.Message) }
 })
 
 # =====================================================================================
